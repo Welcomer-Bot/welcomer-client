@@ -1,0 +1,23 @@
+# Secrets
+.env*
+
+# Rebuilt inside the image
+node_modules/
+.next/
+out/
+generated/
+next-env.d.ts
+*.tsbuildinfo
+
+# Not needed to build
+.git/
+.github/
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+Dockerfile*
+.dockerignore
+compose*.yaml
+*.md
+*.log

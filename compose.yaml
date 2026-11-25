@@ -1,0 +1,9 @@
+# Production: runs the published image. The database is external (DATABASE_URL in .env).
+services:
+  app:
+    image: ghcr.io/welcomer-bot/welcomer-client:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 127.0.0.1:3000:3000
