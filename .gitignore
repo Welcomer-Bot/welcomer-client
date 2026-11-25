@@ -42,3 +42,9 @@ yarn-error.log*
 next-env.d.ts
 
 /generated
+
+# Agent skills added by prisma init, kept locally
+/.agents/
+/.claude/skills/
+/.windsurf/skills/
+/skills-lock.json
