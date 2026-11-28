@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { signInAgain } from "@/lib/actions";
 import { getServerList } from "@/modules/servers/data";
+import { BotUnavailableNotice } from "@/modules/servers/ui/bot-unavailable";
 import { ServerCard } from "@/modules/servers/ui/server-card";
 
 export const metadata: Metadata = { title: "My servers" };
@@ -21,11 +22,7 @@ async function ServerList() {
   }
 
   if (list.status === "bot-unavailable") {
-    return (
-      <p role="alert" className="text-center">
-        The bot is unavailable right now. Reload the page in a moment.
-      </p>
-    );
+    return <BotUnavailableNotice />;
   }
 
   const { servers } = list;

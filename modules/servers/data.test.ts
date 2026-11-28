@@ -70,11 +70,11 @@ describe("getServerList", () => {
 });
 
 describe("getServer", () => {
-  // R-ACC-9: no access sends the user home
-  it("gives no access when the bot is unavailable", async () => {
+  // R-ACC-9: only a real loss of access sends the user home
+  it("keeps the user on the page when the bot is unavailable", async () => {
     signedInOnDiscord();
     findPresent.mockRejectedValue(new BotUnavailable());
 
-    await expect(getServer("1")).resolves.toBeUndefined();
+    await expect(getServer("1")).resolves.toEqual({ status: "bot-unavailable" });
   });
 });

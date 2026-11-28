@@ -35,13 +35,14 @@ export async function getServerList() {
   }
 }
 
-// Server pages go through this
+// Server pages go through this. undefined: no access
 export async function getServer(serverId: string) {
   await getCurrentUser();
   try {
-    return await openServer(ports, serverId);
+    const server = await openServer(ports, serverId);
+    return server && ({ status: "ok", server } as const);
   } catch (error) {
-    toFailure(error);
-    return undefined;
+    const failure = toFailure(error);
+    return failure.status === "bot-unavailable" ? failure : undefined;
   }
 }
