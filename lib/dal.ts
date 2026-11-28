@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
-import { type DiscordGuild, toManagedServers } from "./discord/guilds";
+import { findBotServerIds } from "./bot-api";
+import { type DiscordGuild, toListedServers, toManagedServers } from "./discord/guilds";
 
 // A page render cannot rewrite the cookie: only the browser extends the session (SessionRefresh)
 const noRefresh = { disableRefresh: true };
@@ -42,5 +43,12 @@ export async function getManagedServers() {
   if (response.status === 401) return null;
   if (!response.ok) throw new Error(`Discord guilds request failed: ${response.status}`);
 
-  return toManagedServers((await response.json()) as DiscordGuild[]);
+  const servers = toManagedServers((await response.json()) as DiscordGuild[]);
+  return toListedServers(servers, await findBotServerIds(servers.map((s) => s.id)));
+}
+
+// Server pages go through this: managed by the user and the bot present (R-ACC-8)
+export async function getServer(serverId: string) {
+  const server = (await getManagedServers())?.find((s) => s.id === serverId);
+  return server?.hasBot ? server : undefined;
 }

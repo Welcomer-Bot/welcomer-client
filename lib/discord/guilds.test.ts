@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DiscordGuild, toManagedServers } from "@/lib/discord/guilds";
+import { type DiscordGuild, toListedServers, toManagedServers } from "@/lib/discord/guilds";
 
 const guild = (over: Partial<DiscordGuild>): DiscordGuild => ({
   id: "1",
@@ -40,6 +40,22 @@ describe("toManagedServers", () => {
         bannerUrl: "https://cdn.discordapp.com/banners/1/b.png",
       },
       { id: "2", name: "beta", iconUrl: null, bannerUrl: null },
+    ]);
+  });
+});
+
+describe("toListedServers", () => {
+  // R-ACC-10
+  it("puts the servers with the bot first, each group in its given order", () => {
+    const servers = ["a", "b", "c", "d"].map((id) => ({ id, name: id, iconUrl: null, bannerUrl: null }));
+
+    const listed = toListedServers(servers, ["d", "b"]);
+
+    expect(listed.map((s) => [s.id, s.hasBot])).toEqual([
+      ["b", true],
+      ["d", true],
+      ["a", false],
+      ["c", false],
     ]);
   });
 });

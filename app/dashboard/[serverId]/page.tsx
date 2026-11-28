@@ -2,11 +2,11 @@ import { Skeleton } from "@heroui/react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
-import { getManagedServers } from "@/lib/dal";
+import { getServer } from "@/lib/dal";
 
 async function ServerTitle({ params }: Pick<PageProps<"/dashboard/[serverId]">, "params">) {
   const { serverId } = await params;
-  const server = (await getManagedServers())?.find((s) => s.id === serverId);
+  const server = await getServer(serverId);
   if (!server) redirect("/dashboard");
 
   return <h1 className="text-2xl font-bold">{server.name}</h1>;
