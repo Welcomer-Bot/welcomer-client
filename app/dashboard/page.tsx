@@ -1,17 +1,17 @@
 import { Button, Skeleton } from "@heroui/react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ServerCard } from "@/components/server-card";
 import { SiteHeader } from "@/components/site-header";
 import { signInAgain } from "@/lib/actions";
-import { getManagedServers } from "@/lib/dal";
+import { getServerList } from "@/modules/servers/data";
+import { ServerCard } from "@/modules/servers/ui/server-card";
 
 export const metadata: Metadata = { title: "My servers" };
 
 async function ServerList() {
-  const servers = await getManagedServers();
+  const list = await getServerList();
 
-  if (!servers) {
+  if (list.status === "discord-expired") {
     return (
       <form action={signInAgain} className="flex flex-col items-center gap-3 text-center">
         <p>Your Discord authorization has expired.</p>
@@ -20,6 +20,15 @@ async function ServerList() {
     );
   }
 
+  if (list.status === "bot-unavailable") {
+    return (
+      <p role="alert" className="text-center">
+        The bot is unavailable right now. Reload the page in a moment.
+      </p>
+    );
+  }
+
+  const { servers } = list;
   if (servers.length === 0) {
     return <p className="text-center">You do not manage any server yet.</p>;
   }

@@ -2,7 +2,7 @@ import { Skeleton } from "@heroui/react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
-import { getServer } from "@/lib/dal";
+import { getServer } from "@/modules/servers/data";
 
 async function ServerTitle({ params }: Pick<PageProps<"/dashboard/[serverId]">, "params">) {
   const { serverId } = await params;

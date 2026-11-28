@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Welcomer dashboard
 
-## Getting Started
-
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+docker compose -f compose.dev.yaml up
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`@welcomer-bot/api-client` is not published yet. Link it from the services repository before building or type-checking: `yarn link` in `packages/api-client`, then `yarn link @welcomer-bot/api-client` here.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+yarn test
+yarn lint
+yarn next typegen && yarn tsc --noEmit
+yarn build
+```
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+One folder per feature in `modules/`, hexagonal inside:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File           | Role                                                        |
+| -------------- | ----------------------------------------------------------- |
+| `domain.ts`    | business types, rules and errors                            |
+| `ports.ts`     | what the feature needs from the outside                     |
+| `use-cases.ts` | what the feature does, through the ports                    |
+| `adapters/`    | ports implemented with Discord, the bot API, and so on      |
+| `data.ts`      | server-only entry: session, wiring, data for the pages      |
+| `ui/`          | components of the feature                                   |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`app/` routes and renders; it imports `data.ts` and `ui/` only. `lib/` holds what features share (sign-in, session, database). ESLint enforces these boundaries.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A new feature is a new folder in `modules/`. When it needs another feature, the page composes them; modules do not reach into each other.
