@@ -40,8 +40,14 @@ const eslintConfig = defineConfig([
   // Rights live in access: it depends on no other module
   {
     files: ["modules/access/**"],
-    ignores: ["**/__tests__/**", "modules/access/*.model.ts", "modules/access/*.service.ts"],
-    rules: restrict({ regex: "^@/modules/", message: "access depends on no other module." }),
+    ignores: ["**/__tests__/**"],
+    rules: restrict({ regex: "^@/(modules|app|components)/", message: "access depends on no other module." }),
+  },
+  {
+    files: ["modules/access/access.service.ts"],
+    rules: restrict(
+      { regex: "^@/|^\\.\\./|\\.api$|^next(/|$)|^server-only$", message: "A service receives its adapters as parameters." },
+    ),
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
