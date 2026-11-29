@@ -1,38 +1,44 @@
 import { Button, Skeleton } from "@heroui/react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ServerCard } from "@/components/server-card";
 import { SiteHeader } from "@/components/site-header";
 import { signInAgain } from "@/lib/actions";
-import { getManagedServers } from "@/lib/dal";
+import { getServerList } from "@/modules/servers/servers.service";
+import { BotUnavailableNotice } from "@/modules/servers/components/bot-unavailable";
+import { ServerCard } from "@/modules/servers/components/server-card";
 
 export const metadata: Metadata = { title: "My servers" };
 
 async function ServerList() {
-  const servers = await getManagedServers();
+  const list = await getServerList();
 
-  if (!servers) {
-    return (
-      <form action={signInAgain} className="flex flex-col items-center gap-3 text-center">
-        <p>Your Discord authorization has expired.</p>
-        <Button type="submit">Sign in again</Button>
-      </form>
-    );
+  switch (list.status) {
+    case "discord-expired":
+      return (
+        <form action={signInAgain} className="flex flex-col items-center gap-3 text-center">
+          <p>Your Discord authorization has expired.</p>
+          <Button type="submit">Sign in again</Button>
+        </form>
+      );
+    case "bot-unavailable":
+      return <BotUnavailableNotice />;
+    case "ok":
+      if (list.servers.length === 0) {
+        return <p className="text-center">You do not manage any server yet.</p>;
+      }
+      return (
+        <ul className="flex flex-wrap justify-center gap-8">
+          {list.servers.map((server) => (
+            <li key={server.id}>
+              <ServerCard server={server} />
+            </li>
+          ))}
+        </ul>
+      );
+    default:
+      // A status without a case does not compile
+      return list satisfies never;
   }
-
-  if (servers.length === 0) {
-    return <p className="text-center">You do not manage any server yet.</p>;
-  }
-
-  return (
-    <ul className="flex flex-wrap justify-center gap-8">
-      {servers.map((server) => (
-        <li key={server.id}>
-          <ServerCard server={server} />
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 const fallback = (

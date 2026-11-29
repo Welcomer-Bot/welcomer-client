@@ -20,15 +20,20 @@ describe("GET /login", () => {
     expect(api.signInSocial).not.toHaveBeenCalled();
   });
 
-  it("sends a visitor to Discord", async () => {
+  // Without these cookies, the return from Discord is refused
+  it("sends a visitor to Discord with the sign-in cookies", async () => {
+    const headers = new Headers();
+    headers.append("set-cookie", "state=a");
+    headers.append("set-cookie", "verifier=b");
     api.getSession.mockResolvedValue(null);
     api.signInSocial.mockResolvedValue({
-      headers: new Headers(),
+      headers,
       response: { url: "https://discord.com/authorize" },
     });
 
     const response = await visit();
 
     expect(response.headers.get("location")).toBe("https://discord.com/authorize");
+    expect(response.headers.getSetCookie()).toEqual(["state=a", "verifier=b"]);
   });
 });

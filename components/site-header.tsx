@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/lib/actions";
-import { getCurrentUser } from "@/lib/dal";
+import { getCurrentUser } from "@/lib/session";
 import { SessionRefresh } from "./session-refresh";
 
 async function SignedInUser() {

@@ -2,14 +2,23 @@ import { Skeleton } from "@heroui/react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
-import { getServer } from "@/lib/dal";
+import { getServer } from "@/modules/servers/servers.service";
+import { BotUnavailableNotice } from "@/modules/servers/components/bot-unavailable";
 
 async function ServerTitle({ params }: Pick<PageProps<"/dashboard/[serverId]">, "params">) {
   const { serverId } = await params;
-  const server = await getServer(serverId);
-  if (!server) redirect("/dashboard");
+  const access = await getServer(serverId);
 
-  return <h1 className="text-2xl font-bold">{server.name}</h1>;
+  switch (access.status) {
+    case "no-access":
+      redirect("/dashboard");
+    case "bot-unavailable":
+      return <BotUnavailableNotice />;
+    case "ok":
+      return <h1 className="text-2xl font-bold">{access.server.name}</h1>;
+    default:
+      return access satisfies never;
+  }
 }
 
 export default function ServerPage({ params }: PageProps<"/dashboard/[serverId]">) {

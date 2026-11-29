@@ -1,10 +1,9 @@
 import { Avatar, Card } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import Link from "next/link";
-import type { ListedServer, Server } from "@/lib/discord/guilds";
-import { inviteUrl } from "@/lib/discord/invite";
+import type { ServerCardData } from "../servers.mapper";
 
-function ServerIcon({ server, className }: { server: Server; className?: string }) {
+function ServerIcon({ server, className }: { server: ServerCardData; className?: string }) {
   return (
     <Avatar size="lg" className={className}>
       <Avatar.Image alt="" src={server.iconUrl ?? undefined} />
@@ -13,13 +12,13 @@ function ServerIcon({ server, className }: { server: Server; className?: string 
   );
 }
 
-function ServerAction({ server }: { server: ListedServer }) {
+function ServerAction({ server }: { server: ServerCardData }) {
   const className = "ms-auto shrink-0";
 
   if (!server.hasBot) {
     return (
       <a
-        href={inviteUrl(process.env.DISCORD_CLIENT_ID as string, server.id)}
+        href={server.inviteUrl}
         target="_blank"
         rel="noreferrer"
         aria-label={`Invite the bot to ${server.name}`}
@@ -41,7 +40,7 @@ function ServerAction({ server }: { server: ListedServer }) {
   );
 }
 
-export function ServerCard({ server }: { server: ListedServer }) {
+export function ServerCard({ server }: { server: ServerCardData }) {
   return (
     <Card className="w-[350px] max-w-full gap-0 p-0">
       <div className="relative flex h-[120px] items-center justify-center overflow-hidden rounded-t-[inherit]">
