@@ -31,6 +31,8 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      # setup-node writes an .npmrc that expands it, and Yarn 1 fails on any command when it is unset.
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/welcomer_dashboard_test
     steps:
       - uses: actions/checkout@v7
@@ -45,9 +47,8 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@welcomer-bot"
 
-      - run: yarn install --frozen-lockfile
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # No dependency script may run in a job holding a token.
+      - run: yarn install --frozen-lockfile --ignore-scripts
 
       - run: yarn prisma generate
 
@@ -62,9 +63,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: false
