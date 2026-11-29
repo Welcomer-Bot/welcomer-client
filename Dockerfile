@@ -10,10 +10,11 @@ RUN corepack enable
 
 FROM base AS deps
 COPY package.json yarn.lock .npmrc ./
-# The registry token is a build secret: mounted for this instruction only, never stored in a layer
+# The registry token is a build secret: mounted for this instruction only, never stored in a layer.
+# No dependency script may run while it is readable.
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
     --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
-    yarn install --frozen-lockfile
+    yarn install --frozen-lockfile --ignore-scripts
 
 FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
