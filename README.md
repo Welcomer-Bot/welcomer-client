@@ -21,7 +21,7 @@ yarn build
 
 ## Architecture
 
-Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout.
+Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout; ESLint enforces part of these boundaries.
 
 One folder per feature in `modules/`:
 
