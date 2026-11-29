@@ -1894,6 +1894,11 @@
   resolved "https://registry.yarnpkg.com/@vitest/spy/-/spy-5.1.2.tgz#8b072c4c9981e180d67ea19edb234cc535362384"
   integrity sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==
 
+"@welcomer-bot/api-client@0.1.0":
+  version "0.1.0"
+  resolved "https://npm.pkg.github.com/download/@welcomer-bot/api-client/0.1.0/4e1ce3071fd62d54554b7867dc97648139922bb1#4e1ce3071fd62d54554b7867dc97648139922bb1"
+  integrity sha512-7Xe43MQ/Bs1r6lI0phyf7HXEL8e/0LGE/ZhtD14DJhNj6HKmDTjAJGUFDd1RFysrcfB77shoUeOeqY7osc3XZw==
+
 acorn-jsx@^5.3.2:
   version "5.3.2"
   resolved "https://registry.yarnpkg.com/acorn-jsx/-/acorn-jsx-5.3.2.tgz#7ed5bb55908b3b2f1bc55c6af1653bada7f07937"
