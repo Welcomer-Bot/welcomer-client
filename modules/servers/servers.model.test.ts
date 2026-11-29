@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toListedServers, toManagedServers } from "@/modules/servers/domain";
-import { membership, server } from "@/modules/servers/fixtures";
+import { toListedServers, toManagedServers } from "@/modules/servers/servers.model";
+import { membership, server } from "@/modules/servers/servers.fixtures";
 
 describe("toManagedServers", () => {
   // R-ACC-5

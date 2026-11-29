@@ -5,32 +5,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Hexagonal boundaries: the core of a module depends on nothing outside it
+  // Business rules stay pure
   {
-    files: ["modules/*/{domain,ports,use-cases}.ts"],
+    files: ["modules/*/*.model.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
-        {
-          patterns: [
-            {
-              group: [
-                "next",
-                "next/*",
-                "react",
-                "server-only",
-                "better-auth*",
-                "discord-api-types*",
-                "@welcomer-bot/api-client*",
-                "@/*",
-                "./adapters/*",
-                "./data",
-                "./ui/*",
-              ],
-              message: "The module core reaches the outside through its ports.",
-            },
-          ],
-        },
+        { patterns: [{ group: ["*", "./*", "../*", "@/*"], message: "A model imports nothing." }] },
       ],
     },
   },
@@ -42,8 +23,8 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["@/modules/*/adapters/*", "@/modules/*/ports", "@/modules/*/use-cases"],
-              message: "Go through the module's data.ts or ui/.",
+              group: ["@/modules/*/api/*", "@/modules/*/*.model", "@/modules/*/*.mapper"],
+              message: "Go through the module's service or components/.",
             },
           ],
         },

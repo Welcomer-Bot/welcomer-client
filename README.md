@@ -20,17 +20,16 @@ yarn build
 
 ## Architecture
 
-One folder per feature in `modules/`, hexagonal inside:
+One folder per feature in `modules/`, named after the feature:
 
-| File           | Role                                                        |
-| -------------- | ----------------------------------------------------------- |
-| `domain.ts`    | business types, rules and errors                            |
-| `ports.ts`     | what the feature needs from the outside                     |
-| `use-cases.ts` | what the feature does, through the ports                    |
-| `adapters/`    | ports implemented with Discord, the bot API, and so on      |
-| `data.ts`      | server-only entry: session, wiring, data for the pages      |
-| `ui/`          | components of the feature                                   |
+| File             | Role                                                   |
+| ---------------- | ------------------------------------------------------ |
+| `<x>.model.ts`   | business types, rules and errors; imports nothing      |
+| `<x>.service.ts` | server-only entry of the pages: session, data, statuses |
+| `<x>.mapper.ts`  | model to what the screen needs                         |
+| `api/`           | calls to Discord and the bot API, with their mappers   |
+| `components/`    | components of the feature                              |
 
-`app/` routes and renders; it imports `data.ts` and `ui/` only. `lib/` holds what features share (sign-in, session, database). ESLint enforces these boundaries.
+`app/` routes and renders; it imports the service and `components/` only. `lib/` holds what features share (sign-in, session, database). ESLint enforces these boundaries.
 
 A new feature is a new folder in `modules/`. When it needs another feature, the page composes them; modules do not reach into each other.

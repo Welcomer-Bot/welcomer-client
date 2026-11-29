@@ -1,7 +1,7 @@
 import { PermissionFlagsBits } from "discord-api-types/v10";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { discordUserServers, inviteUrl } from "@/modules/servers/adapters/discord";
-import { DiscordAuthorizationExpired } from "@/modules/servers/domain";
+import { fetchMemberships, inviteUrl } from "@/modules/servers/api/discord.api";
+import { DiscordAuthorizationExpired } from "@/modules/servers/servers.model";
 
 const guild = {
   id: "1",
@@ -11,11 +11,11 @@ const guild = {
   owner: false,
   permissions: "0",
 };
-const list = () => discordUserServers(async () => "token").listMemberships();
+const list = () => fetchMemberships("token");
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("discordUserServers", () => {
+describe("fetchMemberships", () => {
   it.each([
     [BigInt(0), false, false],
     [PermissionFlagsBits.Administrator, true, false],
@@ -37,9 +37,7 @@ describe("discordUserServers", () => {
   });
 
   it("reports an expired authorization without a token", async () => {
-    const userServers = discordUserServers(async () => null);
-
-    await expect(userServers.listMemberships()).rejects.toThrow(DiscordAuthorizationExpired);
+    await expect(fetchMemberships(null)).rejects.toThrow(DiscordAuthorizationExpired);
   });
 
   it("reports an expired authorization when Discord refuses the token", async () => {
