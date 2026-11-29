@@ -7,7 +7,17 @@ cp .env.example .env
 docker compose -f compose.dev.yaml up
 ```
 
-`@welcomer-bot/api-client` is not published yet. Link it from the services repository before building or type-checking: `yarn link` in `packages/api-client`, then `yarn link @welcomer-bot/api-client` here.
+`@welcomer-bot/api-client` comes from GitHub Packages, which requires a token even to install. Put a [personal access token (classic)](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages) with `read:packages` in `~/.npmrc`:
+
+```
+//npm.pkg.github.com/:_authToken=TOKEN
+```
+
+`yarn install` reads it, and Compose passes the file to the image build as a secret. Without Compose:
+
+```bash
+docker build --secret id=npmrc,src=$HOME/.npmrc .
+```
 
 ## Check
 
