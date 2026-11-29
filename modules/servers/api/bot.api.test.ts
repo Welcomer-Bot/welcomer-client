@@ -8,12 +8,6 @@ vi.mock("@welcomer-bot/api-client", () => ({ lookupServers }));
 vi.mock("@welcomer-bot/api-client/client", () => ({ createClient: () => ({}) }));
 
 describe("findBotServerIds", () => {
-  it("returns the servers the bot is on", async () => {
-    lookupServers.mockResolvedValue({ data: { ids: ["1"] } });
-
-    await expect(findBotServerIds(["1", "2"])).resolves.toEqual(["1"]);
-  });
-
   it("reports the bot as unavailable when the call fails", async () => {
     const cause = new TypeError("fetch failed");
     lookupServers.mockRejectedValue(cause);

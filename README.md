@@ -13,6 +13,7 @@ docker compose -f compose.dev.yaml up
 
 ```bash
 yarn test
+TEST_DATABASE_URL=postgresql://... yarn test:integration  # a database the tests may truncate
 yarn lint
 yarn next typegen && yarn tsc --noEmit
 yarn build

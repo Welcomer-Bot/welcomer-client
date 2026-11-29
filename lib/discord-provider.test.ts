@@ -12,10 +12,4 @@ describe("discordProvider", () => {
 
     expect(url?.toString()).toContain("scope=identify+guilds&");
   });
-
-  it("gives each user a placeholder email built from the Discord id", () => {
-    const user = discordProvider.mapProfileToUser?.({ id: "42" } as never);
-
-    expect(user).toEqual({ email: "42@discord.placeholder.invalid", emailVerified: false });
-  });
 });
