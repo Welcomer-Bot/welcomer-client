@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toListedServers, toManagedServers } from "@/modules/servers/servers.model";
-import { membership, server } from "@/modules/servers/servers.fixtures";
+import { toManagedServers } from "../access.model";
+import { membership, server } from "./fixtures";
 
 describe("toManagedServers", () => {
   // R-ACC-5
@@ -22,19 +22,5 @@ describe("toManagedServers", () => {
     ]);
 
     expect(managed.map((s) => s.name)).toEqual(["Alpha", "beta"]);
-  });
-});
-
-describe("toListedServers", () => {
-  // R-ACC-10
-  it("puts the servers with the bot first, each group in its given order", () => {
-    const listed = toListedServers(["a", "b", "c", "d"].map((id) => server(id)), ["d", "b"]);
-
-    expect(listed.map((s) => [s.id, s.hasBot])).toEqual([
-      ["b", true],
-      ["d", true],
-      ["a", false],
-      ["c", false],
-    ]);
   });
 });

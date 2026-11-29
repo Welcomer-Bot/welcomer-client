@@ -3,17 +3,18 @@ import {
   CDNRoutes,
   ImageFormat,
   PermissionFlagsBits,
-  RouteBases,
   type RESTGetAPICurrentUserGuildsResult,
+  RouteBases,
+  Routes,
 } from "discord-api-types/v10";
-import type { Membership } from "../servers.model";
+import { DiscordAuthorizationExpired, type Membership } from "./access.model";
 
 // The list of the user's guilds carries the banner, which the library's partial type omits
-export type UserGuild = RESTGetAPICurrentUserGuildsResult[number] & Pick<APIGuild, "banner">;
+type UserGuild = RESTGetAPICurrentUserGuildsResult[number] & Pick<APIGuild, "banner">;
 
 const has = (permissions: string, flag: bigint) => (BigInt(permissions) & flag) === flag;
 
-export const toMembership = (guild: UserGuild): Membership => ({
+const toMembership = (guild: UserGuild): Membership => ({
   id: guild.id,
   name: guild.name,
   iconUrl: guild.icon
@@ -26,3 +27,15 @@ export const toMembership = (guild: UserGuild): Membership => ({
   isAdministrator: has(guild.permissions ?? "0", PermissionFlagsBits.Administrator),
   canManageServer: has(guild.permissions ?? "0", PermissionFlagsBits.ManageGuild),
 });
+
+export async function fetchMemberships(accessToken: string | null) {
+  if (!accessToken) throw new DiscordAuthorizationExpired();
+
+  const response = await fetch(RouteBases.api + Routes.userGuilds(), {
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  if (response.status === 401) throw new DiscordAuthorizationExpired();
+  if (!response.ok) throw new Error(`Discord guilds request failed: ${response.status}`);
+
+  return ((await response.json()) as UserGuild[]).map(toMembership);
+}

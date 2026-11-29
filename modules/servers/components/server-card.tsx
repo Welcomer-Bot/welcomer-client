@@ -1,7 +1,7 @@
 import { Avatar, Card } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import Link from "next/link";
-import type { ServerCardData } from "../servers.mapper";
+import type { ServerCardData } from "../servers.model";
 
 function ServerIcon({ server, className }: { server: ServerCardData; className?: string }) {
   return (

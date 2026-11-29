@@ -31,7 +31,7 @@ yarn build
 
 ## Architecture
 
-Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout; ESLint enforces part of these boundaries.
+Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. ESLint enforces part of these boundaries.
 
 One folder per feature in `modules/`:
 
@@ -47,7 +47,30 @@ One folder per feature in `modules/`:
 - Access rights live in `modules/access`; other modules depend on it, never the other way round.
 - Dependencies between modules go one way, without cycles. `lib/` holds what features share.
 - Writes go through a thin Server Action; rights are checked in the service.
+- Services throw typed domain errors. `index.ts` translates them once for pages (`redirect()`, `notFound()`). Outages are not caught: `error.tsx` shows them. Server Actions return expected errors as values.
+- Environment variables are declared in `lib/env.ts`, checked when the server starts and read through `env`.
+- Tests live in `__tests__/` in each module, end-to-end tests in `e2e/`.
 - No ports folders, injection container or use-case classes. Add a layer only when it removes a link or makes a test simpler.
 - Pure rules need no mock. Services get small mocks passed as parameters.
+
+### Before each feature
+
+One line per point, or "not applicable".
+
+Architecture:
+
+1. Which module owns the rule, and can it be a pure function?
+2. What comes in, and where is it validated?
+3. Which types cross the layers, and where are they converted?
+4. Which errors, thrown by whom, translated where?
+5. Does the other repository need it (API contract or package)?
+6. Which test, with which mocks?
+
+Quality:
+
+1. Who has the right, and where is it checked?
+2. What must succeed together? What if it runs twice, or halfway?
+3. Which configuration, checked at startup?
+4. What is logged, without personal data?
 
 References: [Next.js, Data Security](https://nextjs.org/docs/app/guides/data-security), [Bogard, Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/), [Bernhardt, Functional Core, Imperative Shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell).
