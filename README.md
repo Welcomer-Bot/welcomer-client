@@ -21,16 +21,23 @@ yarn build
 
 ## Architecture
 
-One folder per feature in `modules/`, named after the feature:
+Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout; ESLint enforces part of these boundaries.
 
-| File             | Role                                                   |
-| ---------------- | ------------------------------------------------------ |
-| `<x>.model.ts`   | business types, rules and errors; imports nothing      |
-| `<x>.service.ts` | server-only entry of the pages: session, data, statuses |
-| `<x>.mapper.ts`  | model to what the screen needs                         |
-| `api/`           | calls to Discord and the bot API, with their mappers   |
-| `components/`    | components of the feature                              |
+One folder per feature in `modules/`:
 
-`app/` routes and renders; it imports the service and `components/` only. `lib/` holds what features share (sign-in, session, database). ESLint enforces these boundaries.
+| File             | Role                                                             |
+| ---------------- | ---------------------------------------------------------------- |
+| `<x>.model.ts`   | core: business types and pure rules; imports no framework        |
+| `<x>.service.ts` | runs the steps; receives what it needs as parameters             |
+| `<x>.api.ts`     | adapter: calls an external service and converts its types        |
+| `index.ts`       | server-only wiring: plugs the real adapters into the service     |
+| `components/`    | components of the feature                                        |
 
-A new feature is a new folder in `modules/`. When it needs another feature, the page composes them; modules do not reach into each other.
+- `app/` routes and renders; it imports a module's `index.ts` or `components/`.
+- Access rights live in `modules/access`; other modules depend on it, never the other way round.
+- Dependencies between modules go one way, without cycles. `lib/` holds what features share.
+- Writes go through a thin Server Action; rights are checked in the service.
+- No ports folders, injection container or use-case classes. Add a layer only when it removes a link or makes a test simpler.
+- Pure rules need no mock. Services get small mocks passed as parameters.
+
+References: [Next.js, Data Security](https://nextjs.org/docs/app/guides/data-security), [Bogard, Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/), [Bernhardt, Functional Core, Imperative Shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell).
