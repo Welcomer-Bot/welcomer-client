@@ -9,8 +9,10 @@ WORKDIR /app
 RUN corepack enable
 
 FROM base AS deps
-COPY package.json yarn.lock ./
+COPY package.json yarn.lock .npmrc ./
+# The registry token is a build secret: mounted for this instruction only, never stored in a layer
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
     yarn install --frozen-lockfile
 
 FROM base AS builder

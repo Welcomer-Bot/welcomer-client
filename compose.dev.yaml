@@ -24,6 +24,9 @@ services:
     build:
       context: .
       target: runner
+      # Your npm config, which holds the GitHub Packages token
+      secrets:
+        - npmrc
     env_file:
       - .env
     environment:
@@ -36,3 +39,7 @@ services:
 
 volumes:
   postgres-data:
+
+secrets:
+  npmrc:
+    file: ${HOME}/.npmrc
