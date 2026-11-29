@@ -55,17 +55,22 @@ One folder per feature in `modules/`:
 
 ### Before each feature
 
-One line per point, or "not applicable":
+One line per point, or "not applicable".
+
+Architecture:
 
 1. Which module owns the rule, and can it be a pure function?
 2. What comes in, and where is it validated?
-3. Who has the right, and where is it checked?
-4. Which types cross the layers, and where are they converted?
-5. Which errors, thrown by whom, translated where?
-6. What must succeed together? What if it runs twice, or halfway?
-7. Which configuration, checked at startup?
-8. What is logged, without personal data?
-9. Does the other repository need it (API contract or package)?
-10. Which test, with which mocks?
+3. Which types cross the layers, and where are they converted?
+4. Which errors, thrown by whom, translated where?
+5. Does the other repository need it (API contract or package)?
+6. Which test, with which mocks?
+
+Quality:
+
+1. Who has the right, and where is it checked?
+2. What must succeed together? What if it runs twice, or halfway?
+3. Which configuration, checked at startup?
+4. What is logged, without personal data?
 
 References: [Next.js, Data Security](https://nextjs.org/docs/app/guides/data-security), [Bogard, Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/), [Bernhardt, Functional Core, Imperative Shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell).
