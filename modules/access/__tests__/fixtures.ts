@@ -1,4 +1,4 @@
-import type { Membership, Server } from "./servers.model";
+import type { Membership, Server } from "../access.model";
 
 export const server = (id: string): Server => ({ id, name: id, iconUrl: null, bannerUrl: null });
 

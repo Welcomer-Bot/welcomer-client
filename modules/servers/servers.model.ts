@@ -1,33 +1,19 @@
-export type Server = {
-  id: string;
-  name: string;
-  iconUrl: string | null;
-  bannerUrl: string | null;
-};
+import type { Server } from "@/modules/access";
 
-export type Membership = Server & {
-  isOwner: boolean;
-  isAdministrator: boolean;
-  canManageServer: boolean;
-};
-
-export type ListedServer = Server & { hasBot: boolean };
-
-export class DiscordAuthorizationExpired extends Error {}
-export class BotUnavailable extends Error {}
-
-// R-ACC-5
-export function toManagedServers(memberships: Membership[]): Server[] {
-  return memberships
-    .filter((m) => m.isOwner || m.isAdministrator || m.canManageServer)
-    .map(({ id, name, iconUrl, bannerUrl }) => ({ id, name, iconUrl, bannerUrl }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
+export type ServerCardData = Server & ({ hasBot: true } | { hasBot: false; inviteUrl: string });
 
 // R-ACC-10. The sort is stable: each group keeps its alphabetical order
-export function toListedServers(servers: Server[], botServerIds: string[]): ListedServer[] {
+export function toServerCards(
+  servers: Server[],
+  botServerIds: string[],
+  inviteUrlFor: (serverId: string) => string,
+): ServerCardData[] {
   const withBot = new Set(botServerIds);
   return servers
-    .map((server) => ({ ...server, hasBot: withBot.has(server.id) }))
+    .map((server): ServerCardData =>
+      withBot.has(server.id)
+        ? { ...server, hasBot: true }
+        : { ...server, hasBot: false, inviteUrl: inviteUrlFor(server.id) },
+    )
     .sort((a, b) => Number(b.hasBot) - Number(a.hasBot));
 }

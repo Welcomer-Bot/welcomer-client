@@ -1,8 +1,9 @@
 import type { DiscordOptions } from "better-auth/social-providers";
+import { env } from "./env";
 
 export const discordProvider: DiscordOptions = {
-  clientId: process.env.DISCORD_CLIENT_ID as string,
-  clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
+  clientId: env.DISCORD_CLIENT_ID,
+  clientSecret: env.DISCORD_CLIENT_SECRET,
   disableDefaultScope: true,
   scope: ["identify", "guilds"],
   mapProfileToUser: (profile) => ({
