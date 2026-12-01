@@ -29,11 +29,12 @@ yarn next typegen && yarn tsc --noEmit
 yarn build
 ```
 
-## Conventions
+## Design points
 
-- Think about the design before writing code, and look at how the change fits the whole codebase. Follow the Next.js structure and idioms.
-- Group code by feature in `modules/`. Keep business rules apart from framework and network code so they are easy to test.
-- Keep it simple. Add a layer or an abstraction only when it removes a coupling or makes a test simpler.
-- Services throw typed domain errors; each boundary translates them in one place (`redirect()`, `notFound()`, `error.tsx`, a returned value for forms). No string statuses.
-- Say `server` in our code, `guild` only in code that talks to Discord.
-- Tests sit next to the code, stay short, and cover our code only. Pure rules need no mock.
+Points to think about before writing code, not rules. How to build each feature is decided case by case.
+
+- How does this change fit the whole codebase? What does the Next.js structure suggest here?
+- Is this layer or abstraction needed, or does a plain implementation do? Does it remove a coupling or make a test simpler?
+- Where are errors translated for the user (`redirect()`, `notFound()`, `error.tsx`, a returned value for forms)?
+- Is `server` used in our code, and `guild` only where we talk to Discord?
+- What does this test cover that is ours, and does it need a mock?
