@@ -29,25 +29,12 @@ yarn next typegen && yarn tsc --noEmit
 yarn build
 ```
 
-## Architecture
+## Design points
 
-Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout; ESLint enforces part of these boundaries.
+Points to think about before writing code, not rules. How to build each feature is decided case by case.
 
-One folder per feature in `modules/`:
-
-| File             | Role                                                             |
-| ---------------- | ---------------------------------------------------------------- |
-| `<x>.model.ts`   | core: business types and pure rules; imports no framework        |
-| `<x>.service.ts` | runs the steps; receives what it needs as parameters             |
-| `<x>.api.ts`     | adapter: calls an external service and converts its types        |
-| `index.ts`       | server-only wiring: plugs the real adapters into the service     |
-| `components/`    | components of the feature                                        |
-
-- `app/` routes and renders; it imports a module's `index.ts` or `components/`.
-- Access rights live in `modules/access`; other modules depend on it, never the other way round.
-- Dependencies between modules go one way, without cycles. `lib/` holds what features share.
-- Writes go through a thin Server Action; rights are checked in the service.
-- No ports folders, injection container or use-case classes. Add a layer only when it removes a link or makes a test simpler.
-- Pure rules need no mock. Services get small mocks passed as parameters.
-
-References: [Next.js, Data Security](https://nextjs.org/docs/app/guides/data-security), [Bogard, Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/), [Bernhardt, Functional Core, Imperative Shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell).
+- How does this change fit the whole codebase? What does the Next.js structure suggest here?
+- Is this layer or abstraction needed, or does a plain implementation do? Does it remove a coupling or make a test simpler?
+- Where are errors translated for the user (`redirect()`, `notFound()`, `error.tsx`, a returned value for forms)?
+- Is `server` used in our code, and `guild` only where we talk to Discord?
+- What does this test cover that is ours, and does it need a mock?
