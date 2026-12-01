@@ -29,25 +29,11 @@ yarn next typegen && yarn tsc --noEmit
 yarn build
 ```
 
-## Architecture
+## Conventions
 
-Recommendations, not strict rules. Follow their intent: low coupling, high cohesion, code that is easy to read, test and change. The code is moving towards this layout; ESLint enforces part of these boundaries.
-
-One folder per feature in `modules/`:
-
-| File             | Role                                                             |
-| ---------------- | ---------------------------------------------------------------- |
-| `<x>.model.ts`   | core: business types and pure rules; imports no framework        |
-| `<x>.service.ts` | runs the steps; receives what it needs as parameters             |
-| `<x>.api.ts`     | adapter: calls an external service and converts its types        |
-| `index.ts`       | server-only wiring: plugs the real adapters into the service     |
-| `components/`    | components of the feature                                        |
-
-- `app/` routes and renders; it imports a module's `index.ts` or `components/`.
-- Access rights live in `modules/access`; other modules depend on it, never the other way round.
-- Dependencies between modules go one way, without cycles. `lib/` holds what features share.
-- Writes go through a thin Server Action; rights are checked in the service.
-- No ports folders, injection container or use-case classes. Add a layer only when it removes a link or makes a test simpler.
-- Pure rules need no mock. Services get small mocks passed as parameters.
-
-References: [Next.js, Data Security](https://nextjs.org/docs/app/guides/data-security), [Bogard, Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/), [Bernhardt, Functional Core, Imperative Shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell).
+- Think about the design before writing code, and look at how the change fits the whole codebase. Follow the Next.js structure and idioms.
+- Group code by feature in `modules/`. Keep business rules apart from framework and network code so they are easy to test.
+- Keep it simple. Add a layer or an abstraction only when it removes a coupling or makes a test simpler.
+- Services throw typed domain errors; each boundary translates them in one place (`redirect()`, `notFound()`, `error.tsx`, a returned value for forms). No string statuses.
+- Say `server` in our code, `guild` only in code that talks to Discord.
+- Tests sit next to the code, stay short, and cover our code only. Pure rules need no mock.
